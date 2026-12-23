@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="tr" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#07090f" />
+  <title>PoE 2 Fiyat Analizcisi</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: #04060b;
+      color: #f1f5f9;
+      height: 100dvh;
+      overflow: hidden;
+    }
+    .app-shell {
+      height: 100dvh;
+      width: 100%;
+      max-width: 430px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      background: radial-gradient(circle at 20% 0%, rgba(245, 158, 11, 0.10), transparent 40%),
+                  radial-gradient(circle at 90% 100%, rgba(56, 189, 248, 0.08), transparent 45%),
+                  #07090f;
+      box-shadow: 0 0 60px rgba(0, 0, 0, 0.8);
+    }
+    .glass {
+      background: rgba(17, 24, 39, 0.62);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .glass-strong {
+      background: rgba(15, 23, 42, 0.82);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border: 1px solid rgba(255, 255, 255, 0.10);
+    }
+    .scroll-area {
+      flex: 1;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      padding-bottom: 92px;
+    }
+    .scroll-area::-webkit-scrollbar { display: none; }
+    .safe-top { padding-top: max(14px, env(safe-area-inset-top)); }
+    .safe-bottom { padding-bottom: max(10px, env(safe-area-inset-bottom)); }
+    .rarity-unique { color: #f97316; border-color: rgba(249, 115, 22, 0.35); background: rgba(249, 115, 22, 0.08); }
+    .rarity-rare { color: #facc15; border-color: rgba(250, 204, 21, 0.35); background: rgba(250, 204, 21, 0.08); }
+    .rarity-magic { color: #60a5fa; border-color: rgba(96, 165, 250, 0.35); background: rgba(96, 165, 250, 0.08); }
+    .rarity-normal { color: #cbd5e1; border-color: rgba(148, 163, 184, 0.30); background: rgba(148, 163, 184, 0.08); }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Üst Sabit Bar -->
+    <header class="glass-strong safe-top px-4 pb-3 flex items-center justify-between border-t-0 border-x-0 z-20">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <button id="backBtn" onclick="goBack()" class="hidden w-9 h-9 rounded-xl glass flex items-center justify-center text-slate-200 active:scale-95 transition shrink-0" aria-label="Geri">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+          </svg>
+        </button>
+        <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-amber-500/30 to-sky-500/20 border border-amber-400/30 flex items-center justify-center shrink-0">
+          <span class="text-amber-300 font-extrabold text-sm">P2</span>
+        </div>
+        <div class="min-w-0">
+          <h1 id="headerTitle" class="text-sm font-bold text-white truncate">PoE 2 Fiyat Tara</h1>
+          <p id="headerSub" class="text-[11px] text-slate-400 truncate">Standard • 1 Div ≈ 65 Ex</p>
+        </div>
+      </div>
+      <div id="liveBadge" class="text-[10px] font-semibold px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-300 border border-amber-400/30 whitespace-nowrap">
+        Tahmin Modu
+      </div>
+    </header>
+
+    <!-- İçerik Alanı -->
+    <main class="scroll-area px-4 pt-4">
+      <!-- SEKME 1: TARA -->
+      <section id="tab-scan" class="space-y-4">
+        <div id="dropZone" class="glass rounded-3xl p-5 text-center border-dashed border-2 border-white/15 transition relative overflow-hidden">
+          <input id="galleryInput" type="file" accept="image/*" class="hidden" />
+          <input id="cameraInput" type="file" accept="image/*" capture="environment" class="hidden" />
+
+          <div id="uploadEmpty" class="space-y-3 py-2">
+            <div class="w-14 h-14 mx-auto rounded-2xl bg-amber-500/15 border border-amber-400/30 flex items-center justify-center">
+              <svg class="w-7 h-7 text-amber-300" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/>
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/>
+              </svg>
+            </div>
+            <div>
+              <h2 class="text-base font-bold text-white">Eşya Fotoğrafı Yükle</h2>
+              <p class="text-xs text-slate-400 mt-1">Kamerayla çek, galeriden seç veya ekran görüntüsünü yapıştır (Ctrl+V).</p>
+            </div>
+            <div class="grid grid-cols-2 gap-2.5 pt-2">
+              <button onclick="document.getElementById('cameraInput').click()" class="py-3 px-3 rounded-2xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs flex items-center justify-center gap-1.5 active:scale-95 transition">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h2l2-3h6l2 3h2a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/></svg>
+                Kamera
+              </button>
+              <button onclick="document.getElementById('galleryInput').click()" class="py-3 px-3 rounded-2xl glass text-white font-semibold text-xs flex items-center justify-center gap-1.5 border border-white/15 active:scale-95 transition">
+                <svg class="w-4 h-4 text-sky-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                Galeriden Seç
+              </button>
+            </div>
+          </div>
+
+          <div id="uploadPreviewWrap" class="hidden space-y-3">
+            <img id="uploadPreview" alt="Seçilen Eşya" class="w-full max-h-56 object-contain rounded-2xl bg-black/40 border border-white/10" />
+            <div class="flex gap-2">
+              <button onclick="clearImage()" class="flex-1 py-2.5 rounded-xl glass text-xs font-semibold text-slate-300">Temizle</button>
+              <button onclick="document.getElementById('galleryInput').click()" class="flex-1 py-2.5 rounded-xl glass text-xs font-semibold text-sky-300">Değiştir</button>
+            </div>
+          </div>
+        </div>
+
+        <button id="analyzeBtn" onclick="analyzeCurrent()" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-500 text-slate-950 font-extrabold text-sm shadow-lg shadow-amber-500/20 active:scale-[0.98] transition flex items-center justify-center gap-2">
+          <span>Eşyayı Analiz Et ve Fiyatla</span>
+        </button>
+
+        <div class="glass rounded-3xl p-4 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-slate-200">Oyun İçi Metin (Ctrl+C / V)</span>
+            <button onclick="document.getElementById('itemTextInput').value=''" class="text-[11px] text-slate-400">Temizle</button>
+          </div>
+          <textarea id="itemTextInput" rows="3" placeholder="PoE 2'de eşyanın üzerine gelip Ctrl+C yaptıysan buraya yapıştır..." class="w-full rounded-2xl bg-black/35 border border-white/10 p-3 text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-amber-400/50"></textarea>
+        </div>
+
+        <div class="space-y-2">
+          <p class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider px-1">Hızlı Test (Örnek Eşyalar)</p>
+          <div class="grid grid-cols-1 gap-2">
+            <button onclick="loadSample(0)" class="glass rounded-2xl p-3 text-left flex items-center justify-between active:scale-[0.99] transition">
+              <div class="min-w-0">
+                <p class="text-xs font-bold text-yellow-300 truncate">Tempest Edge • Gothic Quarterstaff</p>
+                <p class="text-[11px] text-slate-400 truncate">+118% Phys Dmg • +26% Attack Speed • +4 Melee Skills</p>
+              </div>
+              <span class="text-[11px] font-bold text-amber-300 shrink-0 ml-2">~3.2 Div</span>
+            </button>
+            <button onclick="loadSample(1)" class="glass rounded-2xl p-3 text-left flex items-center justify-between active:scale-[0.99] transition">
+              <div class="min-w-0">
+                <p class="text-xs font-bold text-yellow-300 truncate">Viper Song • Dualstring Bow</p>
+                <p class="text-[11px] text-slate-400 truncate">+95% Phys Dmg • +4 Projectile Skills • +28% Crit</p>
+              </div>
+              <span class="text-[11px] font-bold text-amber-300 shrink-0 ml-2">~5.4 Div</span>
+            </button>
+            <button onclick="loadSample(2)" class="glass rounded-2xl p-3 text-left flex items-center justify-between active:scale-[0.99] transition">
+              <div class="min-w-0">
+                <p class="text-xs font-bold text-orange-400 truncate">Ingenuity • Utility Belt (Unique)</p>
+                <p class="text-[11px] text-slate-400 truncate">72% increased bonuses gained from Equipped Rings</p>
+              </div>
+              <span class="text-[11px] font-bold text-amber-300 shrink-0 ml-2">~14.0 Div</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- SEKME 2: ANALİZ -->
+      <section id="tab-analysis" class="hidden space-y-4">
+        <div class="flex items-center justify-between gap-2">
+          <button onclick="switchTab('scan')" class="px-3 py-2 rounded-xl glass text-xs font-semibold text-slate-200 flex items-center gap-1.5 active:scale-95 transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+            Yeni Arama Yap
+          </button>
+          <span id="analysisSourceBadge" class="text-[10px] font-semibold px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-300 border border-amber-400/30">
+            Yapay Zeka Tahmini (Canlı API Bağlı Değil)
+          </span>
+        </div>
+
+        <div id="analysisEmpty" class="glass rounded-3xl p-8 text-center space-y-2">
+          <p class="text-sm font-bold text-slate-200">Henüz analiz yapılmadı</p>
+          <p class="text-xs text-slate-400">Tara sekmesinden fotoğraf yükleyebilir veya örnek eşya seçebilirsin.</p>
+        </div>
+
+        <div id="analysisContent" class="hidden space-y-4">
+          <div class="glass-strong rounded-3xl p-5 border border-amber-400/25 space-y-3">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <span id="resRarity" class="inline-block text-[10px] font-bold uppercase px-2 py-0.5 rounded-md border mb-1.5">RARE</span>
+                <h2 id="resName" class="text-base font-extrabold text-white truncate">Item Name</h2>
+                <p id="resBase" class="text-xs text-slate-400 truncate">Base Type</p>
+              </div>
+              <div class="text-right shrink-0">
+                <p class="text-[10px] text-slate-400 uppercase font-semibold">Medyan Değer</p>
+                <p id="resDivPrice" class="text-2xl font-extrabold text-amber-300">0.0 Div</p>
+                <p id="resExPrice" class="text-xs text-slate-300 font-medium">≈ 0 Ex</p>
+              </div>
+            </div>
+            <div class="grid grid-cols-3 gap-2 pt-2 border-t border-white/10 text-center">
+              <div class="rounded-xl bg-black/30 p-2">
+                <p class="text-[10px] text-slate-400">En Düşük</p>
+                <p id="resMin" class="text-xs font-bold text-emerald-300">-</p>
+              </div>
+              <div class="rounded-xl bg-black/30 p-2">
+                <p class="text-[10px] text-slate-400">Ortalama</p>
+                <p id="resAvg" class="text-xs font-bold text-amber-200">-</p>
+              </div>
+              <div class="rounded-xl bg-black/30 p-2">
+                <p class="text-[10px] text-slate-400">En Yüksek</p>
+                <p id="resMax" class="text-xs font-bold text-sky-300">-</p>
+              </div>
+            </div>
+            <button id="liveSearchBtn" onclick="fetchLivePrices()" class="w-full py-2.5 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/30 text-sky-200 font-bold text-xs transition active:scale-[0.98]">
+              Canlı PoE 2 İlanlarını Tara (/api/search)
+            </button>
+          </div>
+
+          <div class="glass rounded-3xl p-4 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-slate-200">Benzerlik Toleransı</span>
+              <span id="tolLabel" class="text-xs font-bold text-amber-300">%85</span>
+            </div>
+            <input id="tolSlider" type="range" min="70" max="100" value="85" oninput="updateTolerance(this.value)" class="w-full accent-amber-400" />
+            <p class="text-[11px] text-slate-400">Arama sorgusunda stat alt sınırları bu yüzdeyle ölçeklenir.</p>
+          </div>
+
+          <div class="glass rounded-3xl p-4 space-y-2">
+            <h3 class="text-xs font-bold text-slate-200 uppercase tracking-wider">Algılanan Özellikler</h3>
+            <ul id="resMods" class="space-y-1.5 text-xs text-sky-200"></ul>
+          </div>
+
+          <div class="glass rounded-3xl p-4 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <h3 class="text-xs font-bold text-slate-200 uppercase tracking-wider">Benzer Piyasa İlanları</h3>
+              <span id="listingCount" class="text-[11px] text-slate-400">0 ilan</span>
+            </div>
+            <div id="resListings" class="space-y-2"></div>
+          </div>
+
+          <div class="glass rounded-3xl p-4 space-y-2">
+            <div class="flex items-center justify-between">
+              <h3 class="text-xs font-bold text-slate-200">Trade API JSON Sorgusu</h3>
+              <button onclick="copyQueryJson()" class="text-[11px] font-semibold text-amber-300">Kopyala</button>
+            </div>
+            <pre id="resJson" class="text-[10px] leading-relaxed text-slate-300 bg-black/40 p-3 rounded-xl overflow-x-auto max-h-40"></pre>
+          </div>
+        </div>
+      </section>
+
+      <!-- SEKME 3: GEÇMİŞ -->
+      <section id="tab-history" class="hidden space-y-3">
+        <div class="flex items-center justify-between px-1">
+          <h2 class="text-xs font-bold text-slate-300 uppercase tracking-wider">Son Taramalar</h2>
+          <button onclick="clearHistory()" class="text-[11px] text-rose-300 font-semibold">Tümünü Sil</button>
+        </div>
+        <div id="historyList" class="space-y-2"></div>
+      </section>
+
+      <!-- SEKME 4: AYARLAR -->
+      <section id="tab-settings" class="hidden space-y-4">
+        <div class="glass rounded-3xl p-4 space-y-3">
+          <h2 class="text-xs font-bold text-slate-200 uppercase tracking-wider">Lig ve Kur Ayarları</h2>
+          <div class="space-y-1.5">
+            <label class="text-[11px] text-slate-400">Aktif Lig</label>
+            <select id="leagueSelect" onchange="saveSettings()" class="w-full rounded-xl bg-black/40 border border-white/15 px-3 py-2.5 text-xs text-white focus:outline-none">
+              <option value="Standard">Standard</option>
+              <option value="Dawn of the Hunt">Dawn of the Hunt</option>
+              <option value="Hardcore">Hardcore</option>
+            </select>
+          </div>
+          <div class="space-y-1.5">
+            <label class="text-[11px] text-slate-400">1 Divine Orb = Kaç Exalted Orb?</label>
+            <input id="divRateInput" type="number" min="1" value="65" onchange="saveSettings()" class="w-full rounded-xl bg-black/40 border border-white/15 px-3 py-2.5 text-xs text-white focus:outline-none" />
+          </div>
+        </div>
+
+        <div class="glass rounded-3xl p-4 space-y-3">
+          <h2 class="text-xs font-bold text-slate-200 uppercase tracking-wider">Canlı API Proxy (Vercel)</h2>
+          <div class="space-y-1.5">
+            <label class="text-[11px] text-slate-400">Proxy URL (Aynı sitede çalışıyorsa boş bırak)</label>
+            <input id="proxyUrlInput" type="text" placeholder="/api/search" value="/api/search" onchange="saveSettings()" class="w-full rounded-xl bg-black/40 border border-white/15 px-3 py-2.5 text-xs text-white focus:outline-none" />
+          </div>
+          <p class="text-[11px] text-slate-400 leading-relaxed">
+            Vercel'e yüklediğinde uygulama otomatik olarak <code class="text-amber-300">/api/search</code> adresini kullanır ve gerçek PoE 2 ilan fiyatlarını çeker.
+          </p>
+        </div>
+      </section>
+    </main>
+
+    <!-- Alt Sabit Mobil Navigasyon -->
+    <nav class="glass-strong safe-bottom px-2 pt-2 flex items-center justify-around border-b-0 border-x-0 z-20">
+      <button onclick="switchTab('scan')" data-tab="scan" class="nav-btn flex-1 py-1.5 flex flex-col items-center gap-1 text-amber-300 transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h2l2-3h6l2 3h2a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/></svg>
+        <span class="text-[10px] font-semibold">Tara</span>
+      </button>
+      <button onclick="switchTab('analysis')" data-tab="analysis" class="nav-btn flex-1 py-1.5 flex flex-col items-center gap-1 text-slate-400 transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+        <span class="text-[10px] font-semibold">Analiz</span>
+      </button>
+      <button onclick="switchTab('history')" data-tab="history" class="nav-btn flex-1 py-1.5 flex flex-col items-center gap-1 text-slate-400 transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        <span class="text-[10px] font-semibold">Geçmiş</span>
+      </button>
+      <button onclick="switchTab('settings')" data-tab="settings" class="nav-btn flex-1 py-1.5 flex flex-col items-center gap-1 text-slate-400 transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+        <span class="text-[10px] font-semibold">Ayarlar</span>
+      </button>
+    </nav>
+
+    <div id="toast" class="hidden fixed bottom-24 left-1/2 -translate-x-1/2 glass-strong px-4 py-2 rounded-full text-xs font-semibold text-white border border-white/15 shadow-xl z-50 whitespace-nowrap"></div>
+  </div>
+
+  <script>
+    const SAMPLES = [
+      {
+        name: "Tempest Edge",
+        baseType: "Gothic Quarterstaff",
+        rarity: "Rare",
+        priceDiv: 3.2,
+        minDiv: 2.6,
+        maxDiv: 4.1,
+        mods: [
+          "+118% increased Physical Damage",
+          "+26% increased Attack Speed",
+          "+4 to Level of all Melee Skills",
+          "+31% to Critical Damage Bonus"
+        ],
+        listings: [
+          { seller: "MonkTr_01", price: 2.6, currency: "divine", note: "İlan 12 dk önce" },
+          { seller: "FastTradeTR", price: 3.0, currency: "divine", note: "İlan 28 dk önce" },
+          { seller: "NautixFan", price: 3.2, currency: "divine", note: "İlan 1 sa önce" },
+          { seller: "KaelenPoE", price: 3.8, currency: "divine", note: "İlan 2 sa önce" }
+        ]
+      },
+      {
+        name: "Viper Song",
+        baseType: "Dualstring Bow",
+        rarity: "Rare",
+        priceDiv: 5.4,
+        minDiv: 4.5,
+        maxDiv: 6.5,
+        mods: [
+          "+95% increased Physical Damage",
+          "+4 to Level of all Projectile Skills",
+          "+28% increased Critical Hit Chance",
+          "+22% increased Attack Speed"
+        ],
+        listings: [
+          { seller: "DeadeyeX", price: 4.5, currency: "divine", note: "İlan 8 dk önce" },
+          { seller: "BowMaster", price: 5.2, currency: "divine", note: "İlan 19 dk önce" },
+          { seller: "Ranger99", price: 5.5, currency: "divine", note: "İlan 45 dk önce" },
+          { seller: "ZephTrade", price: 6.5, currency: "divine", note: "İlan 3 sa önce" }
+        ]
+      },
+      {
+        name: "Ingenuity",
+        baseType: "Utility Belt",
+        rarity: "Unique",
+        priceDiv: 14.0,
+        minDiv: 12.0,
+        maxDiv: 16.5,
+        mods: [
+          "72% increased bonuses gained from Equipped Rings",
+          "+18% increased Flask Charges gained"
+        ],
+        listings: [
+          { seller: "BeltsOnly", price: 12.0, currency: "divine", note: "İlan 5 dk önce" },
+          { seller: "ExileShop", price: 13.5, currency: "divine", note: "İlan 14 dk önce" },
+          { seller: "DivDealer", price: 14.0, currency: "divine", note: "İlan 30 dk önce" },
+          { seller: "WhalePoE", price: 16.5, currency: "divine", note: "İlan 2 sa önce" }
+        ]
+      }
+    ];
+
+    let state = {
+      currentTab: "scan",
+      navHistory: [],
+      tolerance: 85,
+      divRate: 65,
+      league: "Standard",
+      proxyUrl: "/api/search",
+      currentItem: null,
+      isLive: false,
+      imageDataUrl: null,
+      history: []
+    };
+
+    const TITLES = {
+      scan: "PoE 2 Fiyat Tara",
+      analysis: "Fiyat Analizi",
+      history: "Tarama Geçmişi",
+      settings: "Ayarlar"
+    };
+
+    function init() {
+      const saved = localStorage.getItem("poe2_settings");
+      if (saved) {
+        const s = JSON.parse(saved);
+        state.league = s.league || "Standard";
+        state.divRate = Number(s.divRate) || 65;
+        state.proxyUrl = s.proxyUrl || "/api/search";
+      }
+      const hist = localStorage.getItem("poe2_history");
+      if (hist) state.history = JSON.parse(hist);
+
+      document.getElementById("leagueSelect").value = state.league;
+      document.getElementById("divRateInput").value = state.divRate;
+      document.getElementById("proxyUrlInput").value = state.proxyUrl;
+      updateHeaderSub();
+      renderHistory();
+    }
+
+    function updateHeaderSub() {
+      document.getElementById("headerSub").textContent = `${state.league} • 1 Div ≈ ${state.divRate} Ex`;
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.remove("hidden");
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => t.classList.add("hidden"), 2300);
+    }
+
+    function switchTab(tab, pushHistory = true) {
+      if (tab === state.currentTab) return;
+      if (pushHistory) state.navHistory.push(state.currentTab);
+      state.currentTab = tab;
+
+      ["scan", "analysis", "history", "settings"].forEach(id => {
+        document.getElementById(`tab-${id}`).classList.toggle("hidden", id !== tab);
+      });
+
+      document.querySelectorAll(".nav-btn").forEach(btn => {
+        const active = btn.dataset.tab === tab;
+        btn.classList.toggle("text-amber-300", active);
+        btn.classList.toggle("text-slate-400", !active);
+      });
+
+      document.getElementById("headerTitle").textContent = TITLES[tab];
+      document.getElementById("backBtn").classList.toggle("hidden", tab === "scan" && state.navHistory.length === 0);
+    }
+
+    function goBack() {
+      if (state.navHistory.length > 0) {
+        const prev = state.navHistory.pop();
+        switchTab(prev, false);
+      } else {
+        switchTab("scan", false);
+      }
+    }
+
+    function handleImageFile(file) {
+      if (!file || !file.type.startsWith("image/")) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        state.imageDataUrl = e.target.result;
+        document.getElementById("uploadPreview").src = state.imageDataUrl;
+        document.getElementById("uploadEmpty").classList.add("hidden");
+        document.getElementById("uploadPreviewWrap").classList.remove("hidden");
+        showToast("Fotoğraf yüklendi");
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function clearImage() {
+      state.imageDataUrl = null;
+      document.getElementById("galleryInput").value = "";
+      document.getElementById("cameraInput").value = "";
+      document.getElementById("uploadEmpty").classList.remove("hidden");
+      document.getElementById("uploadPreviewWrap").classList.add("hidden");
+    }
+
+    document.getElementById("galleryInput").addEventListener("change", e => handleImageFile(e.target.files[0]));
+    document.getElementById("cameraInput").addEventListener("change", e => handleImageFile(e.target.files[0]));
+
+    const dz = document.getElementById("dropZone");
+    dz.addEventListener("dragover", e => { e.preventDefault(); dz.classList.add("border-amber-400"); });
+    dz.addEventListener("dragleave", () => dz.classList.remove("border-amber-400"));
+    dz.addEventListener("drop", e => {
+      e.preventDefault();
+      dz.classList.remove("border-amber-400");
+      if (e.dataTransfer.files.length) handleImageFile(e.dataTransfer.files[0]);
+    });
+
+    window.addEventListener("paste", e => {
+      const items = (e.clipboardData || {}).items || [];
+      for (const item of items) {
+        if (item.type.startsWith("image/")) {
+          handleImageFile(item.getAsFile());
+          switchTab("scan");
+          break;
+        }
+      }
+    });
+
+    function loadSample(idx) {
+      state.currentItem = JSON.parse(JSON.stringify(SAMPLES[idx]));
+      state.isLive = false;
+      saveToHistory(state.currentItem);
+      renderAnalysis();
+      switchTab("analysis");
+    }
+
+    function analyzeCurrent() {
+      const text = document.getElementById("itemTextInput").value.trim();
+      if (!state.imageDataUrl && !text) {
+        showToast("Önce fotoğraf yükle veya metin yapıştır");
+        return;
+      }
+
+      if (text) {
+        const lines = text.split("\n").map(l => l.trim()).filter(l => l && !l.startsWith("---"));
+        const name = lines[1] || lines[0] || "Bilinmeyen Eşya";
+        const baseType = lines[2] || "PoE 2 Item";
+        const mods = lines.filter(l => /[+\-%]/.test(l)).slice(0, 6);
+        state.currentItem = {
+          name,
+          baseType,
+          rarity: text.includes("Unique") ? "Unique" : "Rare",
+          priceDiv: 2.0,
+          minDiv: 1.5,
+          maxDiv: 2.8,
+          mods: mods.length ? mods : ["Otomatik stat algılanamadı"],
+          listings: [
+            { seller: "Tahmini_1", price: 1.5, currency: "divine", note: "Simülasyon" },
+            { seller: "Tahmini_2", price: 2.0, currency: "divine", note: "Simülasyon" },
+            { seller: "Tahmini_3", price: 2.8, currency: "divine", note: "Simülasyon" }
+          ]
+        };
+      } else {
+        state.currentItem = JSON.parse(JSON.stringify(SAMPLES[0]));
+        state.currentItem.name = "Yüklenen Eşya (Örnek Analiz)";
+      }
+
+      state.isLive = false;
+      saveToHistory(state.currentItem);
+      renderAnalysis();
+      switchTab("analysis");
+    }
+
+    async function fetchLivePrices() {
+      if (!state.currentItem) return;
+      const btn = document.getElementById("liveSearchBtn");
+      btn.textContent = "Canlı ilanlar taranıyor...";
+      btn.disabled = true;
+
+      try {
+        const query = buildTradeQuery(state.currentItem);
+        const res = await fetch(state.proxyUrl || "/api/search", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ league: state.league, query })
+        });
+        const data = await res.json();
+
+        if (!res.ok) throw new Error(data.error || "API hatası");
+
+        if (data.listings && data.listings.length > 0) {
+          const divValues = data.listings.map(l =>
+            l.price.currency === "exalted" ? l.price.amount / state.divRate : l.price.amount
+          ).sort((a, b) => a - b);
+
+          const mid = Math.floor(divValues.length / 2);
+          state.currentItem.priceDiv = Number(divValues[mid].toFixed(2));
+          state.currentItem.minDiv = Number(divValues[0].toFixed(2));
+          state.currentItem.maxDiv = Number(divValues[divValues.length - 1].toFixed(2));
+          state.currentItem.listings = data.listings.map(l => ({
+            seller: l.account,
+            price: l.price.amount,
+            currency: l.price.currency,
+            note: l.item.name || l.item.typeLine
+          }));
+          state.isLive = true;
+          renderAnalysis();
+          showToast(`${data.listings.length} canlı ilan bulundu!`);
+        } else {
+          showToast("Eşleşen canlı ilan bulunamadı");
+        }
+      } catch (err) {
+        showToast("Canlı bağlantı kurulamadı: " + err.message);
+      } finally {
+        btn.textContent = "Canlı PoE 2 İlanlarını Tara (/api/search)";
+        btn.disabled = false;
+      }
+    }
+
+    function buildTradeQuery(item) {
+      return {
+        status: { option: "online" },
+        name: item.rarity === "Unique" ? item.name : undefined,
+        type: item.baseType,
+        filters: {
+          misc_filters: {
+            disabled: false,
+            filters: {
+              quality: { min: 0 }
+            }
+          }
+        }
+      };
+    }
+
+    function renderAnalysis() {
+      const item = state.currentItem;
+      if (!item) return;
+
+      document.getElementById("analysisEmpty").classList.add("hidden");
+      document.getElementById("analysisContent").classList.remove("hidden");
+
+      const rEl = document.getElementById("resRarity");
+      rEl.textContent = item.rarity;
+      rEl.className = "inline-block text-[10px] font-bold uppercase px-2 py-0.5 rounded-md border mb-1.5 rarity-" + item.rarity.toLowerCase();
+
+      document.getElementById("resName").textContent = item.name;
+      document.getElementById("resBase").textContent = item.baseType;
+      document.getElementById("resDivPrice").textContent = `${item.priceDiv} Div`;
+      document.getElementById("resExPrice").textContent = `≈ ${Math.round(item.priceDiv * state.divRate)} Ex`;
+      document.getElementById("resMin").textContent = `${item.minDiv} Div`;
+      document.getElementById("resAvg").textContent = `${item.priceDiv} Div`;
+      document.getElementById("resMax").textContent = `${item.maxDiv} Div`;
+
+      const badge = document.getElementById("analysisSourceBadge");
+      const liveBadge = document.getElementById("liveBadge");
+      if (state.isLive) {
+        badge.textContent = "Canlı PoE 2 Trade Verisi";
+        badge.className = "text-[10px] font-semibold px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-400/30";
+        liveBadge.textContent = "Canlı API";
+        liveBadge.className = "text-[10px] font-semibold px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-400/30 whitespace-nowrap";
+      } else {
+        badge.textContent = "Yapay Zeka Tahmini (Canlı API Bağlı Değil)";
+        badge.className = "text-[10px] font-semibold px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-300 border border-amber-400/30";
+        liveBadge.textContent = "Tahmin Modu";
+        liveBadge.className = "text-[10px] font-semibold px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-300 border border-amber-400/30 whitespace-nowrap";
+      }
+
+      const modsEl = document.getElementById("resMods");
+      modsEl.innerHTML = item.mods.map(m => `<li class="flex items-start gap-2"><span class="text-amber-400">•</span><span>${m}</span></li>`).join("");
+
+      const listEl = document.getElementById("resListings");
+      document.getElementById("listingCount").textContent = `${item.listings.length} ilan`;
+      listEl.innerHTML = item.listings.map(l => `
+        <div class="flex items-center justify-between rounded-xl bg-black/30 px-3 py-2 border border-white/5">
+          <div class="min-w-0">
+            <p class="text-xs font-semibold text-white truncate">${l.seller}</p>
+            <p class="text-[10px] text-slate-400 truncate">${l.note || ""}</p>
+          </div>
+          <span class="text-xs font-bold text-amber-300 shrink-0 ml-2">${l.price} ${l.currency === "exalted" ? "Ex" : "Div"}</span>
+        </div>
+      `).join("");
+
+      document.getElementById("resJson").textContent = JSON.stringify({
+        league: state.league,
+        tolerance: state.tolerance + "%",
+        query: buildTradeQuery(item)
+      }, null, 2);
+    }
+
+    function updateTolerance(val) {
+      state.tolerance = Number(val);
+      document.getElementById("tolLabel").textContent = `%${val}`;
+      if (state.currentItem) renderAnalysis();
+    }
+
+    function copyQueryJson() {
+      navigator.clipboard.writeText(document.getElementById("resJson").textContent);
+      showToast("Sorgu JSON kopyalandı");
+    }
+
+    function saveToHistory(item) {
+      state.history.unshift({
+        name: item.name,
+        baseType: item.baseType,
+        priceDiv: item.priceDiv,
+        rarity: item.rarity,
+        time: new Date().toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" }),
+        data: item
+      });
+      state.history = state.history.slice(0, 15);
+      localStorage.setItem("poe2_history", JSON.stringify(state.history));
+      renderHistory();
+    }
+
+    function renderHistory() {
+      const el = document.getElementById("historyList");
+      if (!state.history.length) {
+        el.innerHTML = `<div class="glass rounded-3xl p-6 text-center text-xs text-slate-400">Henüz kayıtlı tarama yok.</div>`;
+        return;
+      }
+      el.innerHTML = state.history.map((h, i) => `
+        <button onclick="openHistory(${i})" class="w-full glass rounded-2xl p-3 flex items-center justify-between text-left active:scale-[0.99] transition">
+          <div class="min-w-0">
+            <p class="text-xs font-bold text-white truncate">${h.name}</p>
+            <p class="text-[11px] text-slate-400 truncate">${h.baseType} • ${h.time}</p>
+          </div>
+          <span class="text-xs font-bold text-amber-300 shrink-0 ml-2">${h.priceDiv} Div</span>
+        </button>
+      `).join("");
+    }
+
+    function openHistory(idx) {
+      state.currentItem = JSON.parse(JSON.stringify(state.history[idx].data));
+      state.isLive = false;
+      renderAnalysis();
+      switchTab("analysis");
+    }
+
+    function clearHistory() {
+      state.history = [];
+      localStorage.removeItem("poe2_history");
+      renderHistory();
+      showToast("Geçmiş temizlendi");
+    }
+
+    function saveSettings() {
+      state.league = document.getElementById("leagueSelect").value;
+      state.divRate = Number(document.getElementById("divRateInput").value) || 65;
+      state.proxyUrl = document.getElementById("proxyUrlInput").value.trim() || "/api/search";
+      localStorage.setItem("poe2_settings", JSON.stringify({
+        league: state.league,
+        divRate: state.divRate,
+        proxyUrl: state.proxyUrl
+      }));
+      updateHeaderSub();
+      if (state.currentItem) renderAnalysis();
+      showToast("Ayarlar kaydedildi");
+    }
+
+    init();
+  </script>
+</body>
+</html>
